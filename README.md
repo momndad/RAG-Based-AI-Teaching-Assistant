@@ -1,4 +1,4 @@
-# CourseLens
+# RAG based AI teaching assistant
 
 A local AI teaching assistant for the Sigma Web Development course. It reuses your supplied course embeddings, retrieves the five closest transcript excerpts by cosine similarity, and asks Ollama to answer with lecture references.
 
