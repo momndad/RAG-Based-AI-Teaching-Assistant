@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAG based AI Teaching Assistant</title>
+<style>
+:root{color-scheme:light;--bg:#f7f8fc;--white:#fff;--ink:#171d31;--muted:#5a647b;--line:#e2e6ef;--accent:#5143d5;--light:#eeebff;--nav:#11162b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}button,textarea,input,select{font:inherit}button,summary{cursor:pointer}button:disabled{cursor:wait;opacity:.55}button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #8074ff;outline-offset:3px}
+.layout{display:grid;grid-template-columns:265px minmax(0,1fr);min-height:100dvh}.sidebar{background:var(--nav);color:#fff;padding:29px 19px;display:flex;flex-direction:column;gap:24px}.brand{font-size:23px;font-weight:780;letter-spacing:-.8px;display:flex;align-items:center;gap:11px}.logo{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:#8275ff;color:white;font:700 16px monospace}.new,.add,.media-row button{background:none;color:inherit;border:0;text-align:left}.new,.add{border-radius:10px;padding:10px 13px;font-weight:650}.new{background:#232a46;border:1px solid #343d60}.new:hover,.add:hover{background:#363e62}.add{color:#dbd5ff;border:1px dashed #636299;width:100%;text-align:center;margin-top:10px}.label{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:750;margin:0 0 10px}.sidebar .label{color:#b7bfdc}.sidebar details{border-bottom:1px solid #2b334f}.sidebar summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 1px;font-weight:630}.sidebar summary::-webkit-details-marker{display:none}.sidebar summary::after{content:'⌄';color:#a89eff}.sidebar details[open] summary::after{transform:rotate(180deg)}.count{margin-left:auto;color:#b8c1df;font-size:12px}.media-files{padding-bottom:8px}.empty,.media-status,.side-note{font-size:12px;color:#bec5dd;margin:0}.media-status{margin-top:9px;overflow-wrap:anywhere}.side-note{margin-top:auto}.media-row{display:flex;gap:4px;align-items:center;margin:3px 0}.media-row button{border-radius:7px;padding:6px 8px}.media-row button:hover{background:#303a59}.media-row .media-title{min-width:0;flex:1;overflow-wrap:anywhere;font-size:13px;background:#222a45}.media-row .remove{color:#c8cde1}
+.main{min-width:0}.top{border-bottom:1px solid var(--line);height:65px;padding:0 34px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);background:#fff;font-size:13px}.status{color:#3d338d;background:var(--light);border-radius:30px;padding:5px 12px;white-space:nowrap;font-weight:700}.content{max-width:1140px;margin:auto;padding:31px 34px 24px}.hero{min-height:277px;position:relative;overflow:hidden;display:flex;align-items:center;border-radius:22px;padding:34px 43px;color:#fff;background:radial-gradient(ellipse at 84% 26%,#5147ad 0%,transparent 61%),linear-gradient(115deg,#1b2147,#30236b)}.hero-copy{z-index:1;max-width:510px}.hero .label{color:#d2c9ff}h1{font-size:clamp(34px,5vw,59px);line-height:1.01;letter-spacing:-.065em;margin:10px 0 15px}h1 span{color:#c4b8ff}.hero p:last-child{color:#e2def2;max-width:370px;margin:0}.illustration{position:absolute;right:7%;width:29%;min-width:195px;display:grid;gap:12px;transform:rotate(-7deg);user-select:none;pointer-events:none}.code-card,.cue{border:1px solid #8a7ad0;border-radius:13px;background:#22204b;padding:15px 18px;box-shadow:0 14px 35px #15103366}.code-card{font:600 clamp(12px,1.5vw,18px)/1.65 monospace;color:#d5c7ff}.code-card span{color:#b9f3e0}.cue{font-size:13px;font-weight:750;justify-self:end;background:#e8e1ff;color:#3d3081}
+.player{margin-top:20px;padding:17px;background:#fff;border:1px solid var(--line);border-radius:15px}.player h2{font-size:17px;margin:0;overflow-wrap:anywhere}.player-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.player video,.player audio{display:block;width:100%;max-height:430px;border-radius:9px}.player video{background:#11162b}.close{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;color:var(--ink)}
+.ask-label{margin-top:22px}.suggestions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.suggestion{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--ink);text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 2px 4px #29275908}.suggestion:hover{border-color:#8173ef}.suggestion span{color:var(--accent)}.messages{display:grid;gap:13px;margin:16px 0}.messages:empty{display:none}.message{background:#fff;border:1px solid var(--line);padding:16px;border-radius:14px;overflow-wrap:anywhere}.message.user{justify-self:end;background:#eeebff;max-width:90%}.message p{margin:4px 0 0;white-space:pre-wrap}.message.error{border-color:#b55468}.sources{display:grid;gap:7px;margin-top:13px}.sources details{padding:8px 10px;background:#f2f1fa;border-radius:8px}.sources summary{color:#46378d}.sources p{font-size:13px;color:var(--muted)}.source-play{background:var(--light);color:#42369c;border:0;border-radius:7px;padding:5px 9px;margin-top:8px;font-weight:650}.composer{margin-top:17px;display:flex;align-items:center;gap:8px;background:white;border:1px solid #cdd2e3;border-radius:14px;padding:8px}.composer textarea{width:100%;resize:vertical;min-height:44px;max-height:150px;color:var(--ink);background:none;border:0;padding:10px;border-radius:8px}.send,.primary{border:0;background:var(--accent);color:#fff;font-weight:750;border-radius:9px;padding:11px 17px}.send{align-self:flex-end;white-space:nowrap}.hint{color:var(--muted);font-size:12px;margin:7px 0 0}.screen-reader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+dialog{width:min(94vw,460px);border:1px solid var(--line);border-radius:18px;padding:22px;color:var(--ink);background:white;box-shadow:0 20px 90px #11162b55}dialog::backdrop{background:#11162b88}dialog h2{margin:0;font-size:21px}dialog label{display:block;font-weight:650;margin:12px 0 4px}dialog input,dialog select{width:100%;padding:8px;border:1px solid #cdd2e3;border-radius:8px}dialog .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}dialog footer p{min-height:1em}
+@media(max-width:930px){.layout{grid-template-columns:215px minmax(0,1fr)}.content{padding:23px}.hero{padding:30px}.hero-copy{max-width:72%}.illustration{opacity:.47;right:5%}}
+@media(max-width:690px){.layout{display:block}.sidebar{padding:16px;gap:12px;display:grid;grid-template-columns:1fr auto}.sidebar section{grid-column:1/-1}.side-note{display:none}.brand{font-size:21px}.top{padding:0 16px;height:46px}.content{padding:16px}.hero{min-height:225px;padding:23px}.hero-copy{max-width:100%}.illustration{opacity:.18}.suggestions{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand"><span class="logo" aria-hidden="true">&lt;/&gt;</span>CourseLens</div>
+  <button class="new" id="reset" type="button">＋ New chat</button>
+  <section aria-labelledby="media-heading">
+    <h2 class="label" id="media-heading">Lecture media</h2>
+    <details id="video-group"><summary>Videos <span class="count" id="video-count">0</span></summary><div class="media-files" id="video-list"><p class="empty">Add a lecture video to watch here.</p></div></details>
+    <details id="audio-group"><summary>Audio <span class="count" id="audio-count">0</span></summary><div class="media-files" id="audio-list"><p class="empty">Add an audio file to listen here.</p></div></details>
+    <button class="add" id="add-media" type="button">＋ Add video or audio</button>
+    <p class="media-status" id="media-status" role="status"></p>
+  </section>
+  <p class="side-note">Sigma Web Development</p>
+</aside>
+<main class="main">
+  <header class="top"><span>Sigma Web Development / AI Tutor</span><span class="status" id="mode">Local mode</span></header>
+  <div class="content">
+    <section class="hero">
+      <div class="hero-copy"><p class="label">Sigma Web Development</p><h1>Learn with your<br><span>AI course tutor.</span></h1><p>Ask a question, find the relevant lecture, and jump to the timestamp in your saved media.</p></div>
+      <div class="illustration" aria-hidden="true"><div class="code-card">&lt;html&gt;<br>&nbsp; <span>&lt;style&gt;</span><br>&nbsp; &nbsp; color: #5143d5;<br>&nbsp; <span>&lt;/style&gt;</span><br>&lt;/html&gt;</div><div class="cue">▶ &nbsp; Lesson 2 · 05:25</div></div>
+    </section>
+    <section class="player" id="player-panel" aria-labelledby="player-title" hidden>
+      <div class="player-head"><h2 id="player-title">Lecture player</h2><button class="close" id="close-player" type="button">Close</button></div>
+      <div id="player-host"></div><p class="hint" id="player-status" role="status"></p>
+    </section>
+    <h2 class="label ask-label">Try a question</h2>
+    <div class="suggestions">
+      <button class="suggestion" type="button">Where is CSS taught? <span aria-hidden="true">↗</span></button>
+      <button class="suggestion" type="button">Which lesson covers HTML media? <span aria-hidden="true">↗</span></button>
+      <button class="suggestion" type="button">Where can I learn about Core Web Vitals? <span aria-hidden="true">↗</span></button>
+    </div>
+    <div class="messages" id="messages" role="log" aria-label="Conversation" aria-live="polite"></div>
+    <form class="composer" id="composer">
+      <label class="screen-reader" for="question">Your course question</label>
+      <textarea id="question" rows="1" maxlength="2000" placeholder="Ask about a lecture, topic, or concept…" required></textarea>
+      <button class="send" id="send" type="submit">Ask <span aria-hidden="true">↑</span></button>
+    </form>
+    <p class="hint" id="hint">Answers use retrieved excerpts from the course transcript index.</p>
+  </div>
+</main>
+</div>
+<dialog id="media-dialog" aria-labelledby="media-dialog-title">
+  <form id="media-form">
+    <h2 id="media-dialog-title">Add lecture media</h2>
+    <label for="media-file">Video or audio file</label>
+    <input id="media-file" type="file" accept="video/*,audio/*,.m4a,.mp3,.wav,.aac,.ogg,.oga,.mp4,.webm,.mov,.m4v,.ogv" required>
+    <label for="lesson-number">Lesson number (optional)</label>
+    <input id="lesson-number" type="number" min="1" max="9999" step="1" aria-describedby="lesson-hint">
+    <p class="hint" id="lesson-hint">Match the lesson number in your AI answer to enable timestamp jumps.</p>
+    <footer><p class="hint" id="add-status" role="status"></p><div class="actions"><button class="close" id="cancel-media" type="button">Cancel</button><button class="primary" id="save-media" type="submit">Add file</button></div></footer>
+  </form>
+</dialog>
+<script>
+const preview = location.protocol === 'file:';
+const messages = document.querySelector('#messages');
+const question = document.querySelector('#question');
+const composer = document.querySelector('#composer');
+const send = document.querySelector('#send');
+const suggestions = [...document.querySelectorAll('.suggestion')];
+let currentRequest;
+if (preview) {
+  document.querySelector('#mode').textContent = 'Sample preview';
+  document.querySelector('#hint').textContent = 'Try the CSS example. Start the Python app for live course questions.';
+}
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+const mediaDialog = document.querySelector('#media-dialog');
+const mediaForm = document.querySelector('#media-form');
+const mediaFile = document.querySelector('#media-file');
+const saveMedia = document.querySelector('#save-media');
+const addStatus = document.querySelector('#add-status');
+const mediaStatus = document.querySelector('#media-status');
+const playerPanel = document.querySelector('#player-panel');
+const playerHost = document.querySelector('#player-host');
+const playerStatus = document.querySelector('#player-status');
+const sourceButtons = new Map();
+let library = [];
+let activeId;
+let activeUrl;
+let database;
+
+function openMediaStore() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('courselens-media', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('files', {keyPath: 'id', autoIncrement: true});
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+    request.onblocked = () => reject(new Error('Media storage is busy.'));
+  });
+}
+function mediaStore(mode, operation) {
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction('files', mode);
+    const request = operation(transaction.objectStore('files'));
+    transaction.oncomplete = () => resolve(request.result);
+    transaction.onabort = () => reject(transaction.error || new Error('Media storage operation failed.'));
+    transaction.onerror = () => reject(transaction.error || request.error);
+  });
+}
+function mediaKind(file) {
+  if (file.type.startsWith('video/') || /\.(mp4|webm|mov|m4v|ogv)$/i.test(file.name)) return 'video';
+  if (file.type.startsWith('audio/') || /\.(m4a|mp3|wav|aac|ogg|oga)$/i.test(file.name)) return 'audio';
+}
+function closePlayer() {
+  activeId = undefined;
+  const player = playerHost.firstElementChild;
+  if (player) {
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
+  }
+  playerHost.replaceChildren();
+  playerPanel.hidden = true;
+  if (activeUrl) URL.revokeObjectURL(activeUrl);
+  activeUrl = undefined;
+}
+function openPlayer(entry, start) {
+  closePlayer();
+  activeId = entry.id;
+  activeUrl = URL.createObjectURL(entry.file);
+  document.querySelector('#player-title').textContent = entry.file.name;
+  playerStatus.textContent = start == null ? '' : 'Opening at ' + timestamp(start) + '…';
+  const player = document.createElement(entry.kind);
+  player.controls = true;
+  player.preload = 'metadata';
+  player.addEventListener('loadedmetadata', () => {
+    if (start == null) return;
+    if (start >= player.duration) {
+      playerStatus.textContent = 'This recording ends before the lecture timestamp.';
+      return;
+    }
+    player.currentTime = start;
+    playerStatus.textContent = 'Timestamp ' + timestamp(start);
+  });
+  player.addEventListener('error', () => {
+    playerStatus.textContent = 'This browser could not play the file. Try an MP4 video or MP3 audio file.';
+  });
+  player.src = activeUrl;
+  playerHost.append(player);
+  playerPanel.hidden = false;
+  playerPanel.scrollIntoView({block: 'nearest'});
+}
+function renderMedia() {
+  for (const kind of ['video', 'audio']) {
+    const entries = library.filter(entry => entry.kind === kind);
+    const list = document.querySelector('#' + kind + '-list');
+    document.querySelector('#' + kind + '-count').textContent = entries.length;
+    list.replaceChildren();
+    if (!entries.length) {
+      list.append(element('p', kind === 'video' ? 'Add a lecture video to watch here.' : 'Add an audio file to listen here.', 'empty'));
+    }
+    for (const entry of entries) {
+      const row = element('div', '', 'media-row');
+      const title = entry.lesson ? 'Lesson ' + entry.lesson + ' · ' + entry.file.name : entry.file.name;
+      const play = element('button', title, 'media-title');
+      play.type = 'button';
+      play.addEventListener('click', () => openPlayer(entry));
+      const remove = element('button', '×', 'remove');
+      remove.type = 'button';
+      remove.setAttribute('aria-label', 'Remove ' + title + ' from CourseLens');
+      remove.addEventListener('click', async () => {
+        try {
+          if (database) await mediaStore('readwrite', store => store.delete(entry.id));
+          library = library.filter(item => item.id !== entry.id);
+          if (activeId === entry.id) closePlayer();
+          renderMedia();
+          mediaStatus.textContent = 'Removed from CourseLens.';
+        } catch {
+          mediaStatus.textContent = 'Could not remove the file. Try again.';
+        }
+      });
+      row.append(play, remove);
+      list.append(row);
+    }
+  }
+  for (const [button, source] of sourceButtons) updateSourceButton(button, source);
+}
+function updateSourceButton(button, source) {
+  const matches = library.filter(entry => entry.lesson === Number(source.number));
+  const entry = matches.find(item => item.kind === 'video') || matches[0];
+  button.hidden = !entry;
+  button.onclick = entry ? () => openPlayer(entry, source.start) : null;
+}
+document.querySelector('#close-player').addEventListener('click', closePlayer);
+document.querySelector('#add-media').addEventListener('click', () => {
+  mediaForm.reset();
+  addStatus.textContent = '';
+  mediaDialog.showModal();
+});
+document.querySelector('#cancel-media').addEventListener('click', () => mediaDialog.close());
+mediaDialog.addEventListener('cancel', event => {
+  if (saveMedia.disabled) event.preventDefault();
+});
+const mediaReady = (async () => {
+  try {
+    database = await openMediaStore();
+    library = await mediaStore('readonly', store => store.getAll());
+    renderMedia();
+  } catch {
+    database = undefined;
+    mediaStatus.textContent = 'Browser storage is unavailable. Added files will stay until you close or reload this page.';
+  }
+})();
+mediaForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (saveMedia.disabled) return;
+  const file = mediaFile.files[0];
+  const kind = file && mediaKind(file);
+  if (!kind || !file.size) {
+    addStatus.textContent = 'Choose a nonempty video or audio file.';
+    return;
+  }
+  const lesson = Number(document.querySelector('#lesson-number').value) || null;
+  const entry = {kind, lesson, file};
+  saveMedia.disabled = true;
+  document.querySelector('#cancel-media').disabled = true;
+  addStatus.textContent = 'Adding media…';
+  try {
+    await mediaReady;
+    entry.id = database ? await mediaStore('readwrite', store => store.add(entry)) : Symbol();
+    library.push(entry);
+    renderMedia();
+    document.querySelector('#' + kind + '-group').open = true;
+    mediaDialog.close();
+    mediaStatus.textContent = database ? 'Added to your media list.' : 'Added for this session.';
+  } catch {
+    addStatus.textContent = 'Could not save this file. Try a smaller file or free up browser storage.';
+  } finally {
+    saveMedia.disabled = false;
+    document.querySelector('#cancel-media').disabled = false;
+  }
+});
+
+function message(label, content, type = '') {
+  const card = element('article', '', 'message ' + type);
+  card.append(element('strong', label), element('p', content));
+  messages.append(card);
+  return card;
+}
+function timestamp(seconds) {
+  const whole = Math.floor(seconds);
+  return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');
+}
+function showSources(card, sources) {
+  if (!sources.length) return;
+  const list = element('section', '', 'sources');
+  list.append(element('h2', 'Retrieved lecture excerpts', 'label'));
+  for (const source of sources) {
+    const details = element('details', '');
+    details.append(
+      element('summary', 'Lesson ' + source.number + ' · ' + source.title + ' · ' + timestamp(source.start) + '–' + timestamp(source.end)),
+      element('p', source.text)
+    );
+    const play = element('button', 'Open at ' + timestamp(source.start), 'source-play');
+    play.type = 'button';
+    sourceButtons.set(play, source);
+    updateSourceButton(play, source);
+    details.append(play);
+    list.append(details);
+  }
+  card.append(list);
+}
+function setBusy(busy) {
+  send.disabled = busy;
+  for (const button of suggestions) button.disabled = busy;
+}
+document.querySelector('#reset').addEventListener('click', () => {
+  currentRequest?.abort();
+  currentRequest = undefined;
+  messages.replaceChildren();
+  sourceButtons.clear();
+  question.value = '';
+  setBusy(false);
+  question.focus();
+});
+for (const button of suggestions) {
+  button.addEventListener('click', () => {
+    question.value = button.firstChild.textContent.trim();
+    composer.requestSubmit();
+  });
+}
+question.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    composer.requestSubmit();
+  }
+});
+composer.addEventListener('submit', async event => {
+  event.preventDefault();
+  const query = question.value.trim();
+  if (!query || currentRequest) return;
+  const request = new AbortController();
+  currentRequest = request;
+  question.value = '';
+  setBusy(true);
+  message('You', query, 'user');
+  const pending = message('CourseLens', preview ? 'Opening sample…' : 'Searching the lectures and preparing an answer…');
+  pending.scrollIntoView({block: 'nearest'});
+  try {
+    let result;
+    if (preview) {
+      if (query.toLowerCase() !== 'where is css taught?') {
+        throw new Error('Start the Python app to search your lectures. The CSS example is available in this preview.');
+      }
+      result = {answer: 'Start with Lesson 2, “Your First HTML Website,” at 5:25. This excerpt introduces style.css as a stylesheet.', sources: [
+        {number: 2, title: 'Your First HTML Website', start: 325.84, end: 328.32, text: 'Style.css is a style sheet.'}
+      ]};
+    } else {
+      const response = await fetch('/api/ask', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({question: query}), signal: request.signal
+      });
+      result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'The request failed.');
+    }
+    if (currentRequest !== request) return;
+    pending.remove();
+    const card = message(preview ? 'CourseLens · Sample answer' : 'CourseLens', result.answer);
+    showSources(card, result.sources);
+    card.scrollIntoView({block: 'nearest'});
+  } catch (error) {
+    if (currentRequest !== request) return;
+    pending.remove();
+    const card = message('CourseLens', error.message === 'Failed to fetch' ? 'Could not reach the local server. Check that app.py is running.' : error.message, 'error');
+    card.scrollIntoView({block: 'nearest'});
+  } finally {
+    if (currentRequest === request) {
+      currentRequest = undefined;
+      setBusy(false);
+    }
+  }
+});
+</script>
+</body>
+</html>
