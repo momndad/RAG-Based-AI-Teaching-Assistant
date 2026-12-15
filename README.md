@@ -1,38 +1,88 @@
-# RAG based AI teaching assistant
+# 🎓 RAG-Based AI Teaching Assistant
 
-A local AI teaching assistant for the Sigma Web Development course. It reuses your supplied course embeddings, retrieves the five closest transcript excerpts by cosine similarity, and asks Ollama to answer with lecture references.
+An AI-powered teaching assistant built using **Retrieval-Augmented Generation (RAG)** and **Large Language Models (LLMs)**. It helps students ask course-related questions and receive context-aware answers with relevant lecture references and timestamps.
 
-## Quick preview
+---
 
-Open `index.html` directly in your browser and click **Where is CSS taught?** to see the sample answer and timestamp. Live course questions require the local app.
+## 🚀 Features
 
-## Run the live website on Windows
+- 🤖 AI-powered question answering using RAG
+- 🔍 Semantic search using cosine similarity
+- 🎙️ Automated audio transcription using Whisper
+- 🧠 Local LLM integration using Ollama
+- ⏱️ Lecture references with timestamps
+- 📹 Integrated video and audio player
+- 📂 Upload and manage lecture materials
+- 🎨 Interactive and responsive web interface
 
-Extract the ZIP, open the CourseLens folder in VS Code, and open its terminal. Use Python 3.10 or later and have Ollama open. Run these commands:
+---
 
-```powershell
-python -m pip install -r requirements.txt
-ollama pull bge-m3
-ollama pull llama3.2
-python app.py
-```
+## 🛠️ Tech Stack
 
-Open http://localhost:8000 in your browser. Keep the terminal and Ollama running while you use the website. Press Ctrl+C in the terminal to stop the site.
+- **Frontend:** HTML, CSS, JavaScript
+- **Backend:** Python
+- **LLM:** Llama 3.2, Ollama
+- **Embeddings:** BGE-M3
+- **Audio Processing:** Whisper, FFmpeg
+- **Libraries:** NumPy, Pandas, Scikit-learn, Joblib
 
-If you already have another generation model in Ollama, use its exact name from `ollama list`. For example, with that model installed, in PowerShell run `$env:OLLAMA_MODEL = "llama3.2:1b"` before launching the app. Keep `bge-m3` for queries because the bundled index was built with it.
+---
 
-The website listens on your own computer. Questions are independent. Expand a retrieved excerpt to see the original transcript text and its timestamp. The transcript data contains lesson numbers and timestamps, so the interface displays these as references.
+## 🧩 System Workflow
 
-## Rebuilding the index
+Course Videos → Audio Extraction → Whisper Transcription → Text Chunking → Vector Embeddings → Semantic Search → LLM Response
 
-The included `embeddings.joblib` was copied from the uploaded project, so you can skip rebuilding it. Only load a joblib index you trust. The original video, transcription, and preprocessing scripts are included if you want to replace the course data later. They need the source videos, their expected folders, and FFmpeg and Whisper for the conversion stages.
+---
 
-## Add lecture videos and audio
+## ⚙️ How to Run
 
-1. Click **Add video or audio** in the sidebar and select a file. MP4 video and MP3 audio are widely supported choices.
-2. Enter the lesson number if this file matches a lecture in your index. For example, enter **2** for *Your First HTML Website*.
-3. Expand **Videos** or **Audio** and select a file to play it. In an AI answer, expand a matching excerpt and select **Open at** to jump to its timestamp. Use a full lecture recording or an audio version with the same timing.
-4. Use **×** beside a file to remove the saved copy from CourseLens.
+1. Install the required dependencies:
+
+   `pip install -r requirements.txt`
+
+2. Download Ollama models:
+
+   `ollama pull bge-m3`
+
+   `ollama pull llama3.2`
+
+3. Run the application:
+
+   `python app.py`
+
+4. Open http://localhost:8000 in your browser.
+
+---
+
+## 🌟 Key Highlights
+
+- End-to-end RAG implementation
+- Context-aware AI response generation
+- Retrieval of the top five relevant transcript chunks
+- Local AI processing without paid APIs
+- Timestamp-based lecture navigation
+
+---
+
+## 🔮 Future Improvements
+
+- Vector database integration
+- Automatic indexing of new lectures
+- AI-generated quizzes and summaries
+- Conversational memory
+- Multi-course support
+
+---
+
+## 👩‍💻 Author
+
+**Mitalee Ghadge**
+
+---
+
+## ⭐ Support
+
+If you find this project useful, give it a ⭐ on GitHub!
 
 The website stores media in your current browser when its storage is available. Use the same browser profile and URL to find it later. The preview supports media playback too, though some browsers allow only session storage for locally opened HTML files. Original course videos and audio were not part of the supplied project.
 
